@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Peta GeoServer & Leaflet</title>
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            margin: 0;
+            background: linear-gradient(145deg, #dfe6f1, #f4f6f9);
+            font-family: "Poppins", sans-serif;
+        }
+
+        /* HEADER */
+        .header {
+            background: linear-gradient(45deg, #1e88e5, #42a5f5);
+            padding: 18px 28px;
+            margin: 15px;
+            border-radius: 12px;
+            font-size: 22px;
+            font-weight: 600;
+            color: white;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.25);
+            letter-spacing: 0.5px;
+        }
+
+        /* MAP CONTAINER */
+        #map {
+            width: calc(100% - 30px);
+            height: 620px;
+            margin: 0 auto 25px auto;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.27);
+            border: 4px solid #ffffff;
+            transition: 0.3s;
+        }
+
+        #map:hover {
+            transform: scale(1.01);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.32);
+        }
+
+        /* LAYER CONTROL */
+        .leaflet-control-layers {
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 12px;
+            padding: 10px;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+            font-size: 14px;
+        }
+
+        /* INFO PANEL (KOTAK LEGENDA MENGAMBANG) */
+        .info-panel {
+            position: absolute;
+            top: 110px;
+            right: 30px;
+            background: rgba(255,255,255,0.9);
+            padding: 15px 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+            font-size: 14px;
+        }
+
+        .info-title {
+            font-weight: 600;
+            font-size: 15px;
+            margin-bottom: 8px;
+            color: #2b4c7e;
+        }
+
+        /* ZOOM BUTTON CUSTOM */
+        .leaflet-control-zoom {
+            border: none !important;
+        }
+
+        .leaflet-control-zoom-in,
+        .leaflet-control-zoom-out {
+            background: #1e88e5 !important;
+            color: white !important;
+            border-radius: 6px !important;
+            border: none !important;
+            width: 34px;
+            height: 34px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.25);
+            transition: 0.2s;
+        }
+
+        .leaflet-control-zoom-in:hover,
+        .leaflet-control-zoom-out:hover {
+            background: #1565c0 !important;
+            transform: scale(1.05);
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="header">🌍 Peta Administrasi, Jalan, Sungai, dan Penduduk Sleman</div>
+
+<div id="map"></div>
+
+</div>
+
+<script>
+    // Membuat peta
+    var map = L.map('map').setView([-7.677567, 110.406899], 11);
+
+    // Layer dasar OSM
+    var osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+
+    // ================================
+    // WMS 1 - Batas Kecamatan Sleman
+    // ================================
+    var wmsLayer1 = L.tileLayer.wms("http://localhost:8080/geoserver/pgweb_acara10/wms?", {
+        layers: 'pgweb_acara10:kecamatan_sleman',
+        format: 'image/png',
+        transparent: true
+    }).addTo(map);
+
+    // ================================
+    // WMS 2 - Jalan Sleman 
+    // ================================
+    var wmsLayer2 = L.tileLayer.wms("http://localhost:8080/geoserver/pgweb_acara10/wms?", {
+        layers: 'pgweb_acara10:jalan_sleman',
+        format: 'image/png',
+        transparent: true
+    }).addTo(map);
+
+    // ================================
+    // WMS 3 - Sungai 
+    // ================================
+    var wmsLayer3 = L.tileLayer.wms("http://localhost:8080/geoserver/pgweb_acara10/wms?", {
+        layers: 'pgweb_acara10:sungai_sleman',
+        format: 'image/png',
+        transparent: true
+    }).addTo(map);
+
+    // ================================
+    // WMS 4 - Penduduk 
+    // ================================
+    var wmsLayer4 = L.tileLayer.wms("http://localhost:8080/geoserver/pgweb_acara10/wms?", {
+        layers: 'pgweb_acara10:penduduk_sleman_view',
+        format: 'image/png',
+        transparent: true
+    }).addTo(map);
+
+    // Control Layer 
+    var baseMaps = { "OpenStreetMap": osm };
+
+    var overlayMaps = {
+        "Admin Gunungkidul": wmsLayer1,
+        "Jalan Gunungkidul": wmsLayer2,
+        "Sungai Gunungkidul": wmsLayer3,
+        "Penduduk": wmsLayer4
+    };
+
+    L.control.layers(baseMaps, overlayMaps).addTo(map);
+</script>
+
+</body>
+</html>
